@@ -1,0 +1,107 @@
+source: fac is duckdb.table("data/COMID6.parquet") extend {
+
+// Return on Assets
+  dimension: ROA is net_income_loss_2 / assets_3
+
+  // Return on Equity
+  dimension: ROE is net_income_loss_2 / equity_3
+
+  // Return on Sales (Net Profit Margin)
+  dimension: ROS is net_income_loss_2 / revenues_1
+
+  // Sustainable Growth Rate
+  dimension: SGR is
+    ((net_income_loss_2 / revenues_1) * (1 + ((assets_3 - equity_3) / equity_3)))
+    /
+    ((1 / (revenues_1 / assets_3)) - ((net_income_loss_2 / revenues_1) * (1 + ((assets_3 - equity_3) / equity_3))))
+
+
+# bar_chart {y.independent}
+view: assets_by_time is {
+    group_by: filed.quarter
+    aggregate: assets is max(assets_3)
+    limit: 40
+}
+
+
+view: by_time is {
+    --group_by: filed.quarter
+    group_by: ddate.quarter, ROE, ROA, ROS, SGR
+    where: stock_ticker = "aapl"
+    limit: 40
+}
+
+
+view: test1 is {
+    group_by: name_no_comma, stock_ticker
+    nest: assets_by_time
+}
+
+// View 1: Income Statement
+view: income_statement is {
+  aggregate:
+    cost_of_revenues_1_ is max(cost_of_revenues_1)
+    extraordinary_items_gain_net_of_tax_1_ is max(extraordinary_items_gain_net_of_tax_1)
+    gross_profit_1_ is max(gross_profit_1)
+    income_loss_from_continuing_oper_before_tax_1_ is max(income_loss_from_continuing_oper_before_tax_1)
+    income_loss_from_continuing_ops_after_tax_1_ is max(income_loss_from_continuing_ops_after_tax_1)
+    income_loss_from_discontinued_ops_after_tax_1_ is max(income_loss_from_discontinued_ops_after_tax_1)
+    income_tax_expense_1_ is max(income_tax_expense_1)
+    net_income_loss_attr_non_controling_interest_1_ is max(net_income_loss_attr_non_controling_interest_1)
+    net_income_loss_attr_parent_1_ is max(net_income_loss_attr_parent_1)
+    net_income_loss_available_to_common_stockholders_basic_1_ is max(net_income_loss_available_to_common_stockholders_basic_1)
+    nonoperating_income_loss_1_ is max(nonoperating_income_loss_1)
+    operating_expenses_1_ is max(operating_expenses_1)
+    operating_income_loss_1_ is max(operating_income_loss_1)
+    other_operating_income_1_ is max(other_operating_income_1)
+    preferred_stock_dividends_other_1_ is max(preferred_stock_dividends_other_1)
+    revenues_1_ is max(revenues_1)
+}
+
+// View 2: Statement of Comprehensive Income
+view: statement_of_comprehensive_income is {
+  aggregate:
+    comp_income_attr_parent_2_ is max(comp_income_attr_parent_2)
+    comp_income_loss_2_ is max(comp_income_loss_2)
+    comp_income_loss_attributable_to_noncontrolling_interest_2_ is max(comp_income_loss_attributable_to_noncontrolling_interest_2)
+    net_income_loss_2_ is max(net_income_loss_2)
+    other_comprehensive_income_2_ is max(other_comprehensive_income_2)
+}
+
+// View 3: Balance Sheet
+view: balance_sheet is {
+  aggregate:
+    assets_3_ is max(assets_3)
+    commitments_and_contingencies_3_ is max(commitments_and_contingencies_3)
+    current_assets_3_ is max(current_assets_3)
+    current_liabilities_3_ is max(current_liabilities_3)
+    equity_3_ is max(equity_3)
+    equity_attributable_to_non_controlling_interest_3_ is max(equity_attributable_to_non_controlling_interest_3)
+    equity_attributable_to_parent_3_ is max(equity_attributable_to_parent_3)
+    liabilities_3_ is max(liabilities_3)
+    liabilities_and_equity_3_ is max(liabilities_and_equity_3)
+    noncurrent_assets_3_ is max(noncurrent_assets_3)
+    noncurrent_liabilities_3_ is max(noncurrent_liabilities_3)
+    temporary_equity_3_ is max(temporary_equity_3)
+}
+
+// View 4: Cash Flow Statement
+view: cash_flow_statement is {
+  aggregate:
+    exchange_gains_losses_4_ is max(exchange_gains_losses_4)
+    net_cash_flow_4_ is max(net_cash_flow_4)
+    net_cash_flows_continuing_4_ is max(net_cash_flows_continuing_4)
+    net_cash_flows_discontinued_4_ is max(net_cash_flows_discontinued_4)
+    net_cash_flows_financing_4_ is max(net_cash_flows_financing_4)
+    net_cash_flows_financing_continuing_4_ is max(net_cash_flows_financing_continuing_4)
+    net_cash_flows_financing_discontinued_4_ is max(net_cash_flows_financing_discontinued_4)
+    net_cash_flows_investing_4_ is max(net_cash_flows_investing_4)
+    net_cash_flows_investing_continuing_4_ is max(net_cash_flows_investing_continuing_4)
+    net_cash_flows_investing_discontinued_4_ is max(net_cash_flows_investing_discontinued_4)
+    net_cash_flows_operating_4_ is max(net_cash_flows_operating_4)
+    net_cash_flows_operating_continuing_4_ is max(net_cash_flows_operating_continuing_4)
+    net_cash_flows_operating_discontinued_4_ is max(net_cash_flows_operating_discontinued_4)
+}
+
+
+}
